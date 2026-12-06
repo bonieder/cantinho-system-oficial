@@ -1,0 +1,536 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Semana do Cantinho</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday work tool for a bar/restaurant team, read on phones between tasks
+   IDEA the order rail in the kitchen: each task is a ticket, the week is the line to Friday
+   PICTURE the red band: big % done, a Mon-Fri track with pending counts, one meter per sector
+   COLOUR Cantinho brand red band, white tickets, ink text, green only for done, amber for late
+   TYPE Archivo 800 for titles and figures + Inter for text
+   LAYOUT phone first: band, sticky sector tabs, tickets grouped by day; laptop centres a 760px column */
+:root{color-scheme:light dark;--bg:light-dark(#f4f4f5,#0c0c0e);--card:light-dark(#fff,#18181b);--ink:light-dark(#18181b,#f4f4f5);--mut:light-dark(#52525b,#a1a1aa);--line:light-dark(#e4e4e7,#2c2c31);--band:light-dark(#c81e1e,#8f1717);--red:light-dark(#dc2626,#f87171);--ok:light-dark(#15803d,#4ade80);--okbg:light-dark(#dcfce7,#13361f);--late:light-dark(#b45309,#fbbf24);--latebg:light-dark(#fef3c7,#3a2a0a);--doing:light-dark(#1d4ed8,#93c5fd);--doingbg:light-dark(#dbeafe,#172554)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+h1,h2,h3,.fig{font-family:Archivo,Inter,sans-serif;letter-spacing:-.02em}
+button,input,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid #facc15;outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{background:var(--band);color:#fff;padding:20px max(16px,4vw) 18px}
+.wrap{max-width:760px;margin:0 auto}
+.r1{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap}
+.top h1{margin:0;font-size:clamp(30px,7vw,44px);line-height:1.05;font-weight:800}
+.sub{margin:6px 0 0;font-size:15px;opacity:.9}
+.big{text-align:right}
+.big b{display:block;font:800 clamp(44px,12vw,64px)/1 Archivo,sans-serif;letter-spacing:-.03em}
+.big span{font-size:14px;opacity:.9;white-space:nowrap}
+.track{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));align-items:start;margin:22px 0 6px;position:relative}
+.track::before{content:"";position:absolute;left:calc(100%/14);right:calc(100%/14);top:21px;height:3px;background:rgba(255,255,255,.35)}
+.stop{position:relative;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:13px}
+.stop i{font-style:normal;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:#fff;color:#18181b;font:800 17px Archivo,sans-serif;box-shadow:0 0 0 3px var(--band)}
+.stop.ok i{background:#bbf7d0;color:#14532d}
+.stop.late i{background:#fde68a;color:#78350f}
+.stop.hoje i{box-shadow:0 0 0 3px var(--band),0 0 0 6px #fff}
+.stop.hoje span{font-weight:700}
+.flag{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:13px;padding-left:8px;position:relative}
+.flag i{font-style:normal;width:44px;height:44px;border-radius:10px;display:grid;place-items:center;background:#18181b;color:#fff;font:800 13px Archivo,sans-serif;box-shadow:0 0 0 3px var(--band)}
+.meters{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 18px;margin-top:16px}
+.m{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:8px;font-size:14px}
+.m b{font-weight:600;width:9.6em}
+.m .bar{height:10px;border-radius:6px;background:rgba(255,255,255,.28);overflow:hidden}
+.m .bar u{display:block;height:100%;background:#fff;border-radius:6px;transition:width .4s}
+.m small{font-size:13px;white-space:nowrap;opacity:.9;font-variant-numeric:tabular-nums;width:3.4em;text-align:right}
+.who{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:16px;font-size:13px;flex-wrap:wrap}
+.live{display:inline-flex;align-items:center;gap:6px;background:rgba(0,0,0,.22);padding:4px 10px;border-radius:99px}
+.live::before{content:"";width:8px;height:8px;border-radius:50%;background:#fde68a}
+.live.on::before{background:#4ade80;animation:pulse 1.6s infinite}
+@keyframes pulse{50%{opacity:.35}}
+.eu{background:#fff;color:#991b1b;border:0;border-radius:99px;padding:6px 14px;font-weight:600;min-height:36px}
+@media(max-width:520px){.big{text-align:left}.meters{grid-template-columns:minmax(0,1fr)}.stop i,.flag i{width:36px;height:36px;font-size:15px}.track::before{top:17px}.flag i{font-size:11px}}
+</style>
+<header class="top">
+  <div class="wrap">
+    <div class="r1">
+      <div>
+        <h1>Semana do Cantinho</h1>
+        <p class="sub">Tudo pronto até quinta para rodar bem no fim de semana</p>
+      </div>
+      <div class="big"><b class="fig" id="pct">0%</b><span id="cont">carregando…</span></div>
+    </div>
+    <div class="track" id="track" aria-label="Pendências por dia"></div>
+    <div class="meters" id="meters"></div>
+    <div class="who"><span class="live" id="live">Conectando…</span><button class="eu" id="btn-eu" type="button">Quem é você?</button></div>
+  </div>
+</header>
+
+<style>
+.tabs{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding:10px max(16px,4vw)}
+.tabs .wrap{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none}
+.tab{flex:none;display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 16px;border-radius:99px;border:1px solid var(--line);background:var(--card);font-weight:600;font-size:15px}
+.tab em{font-style:normal;font-size:13px;color:var(--mut);font-variant-numeric:tabular-nums}
+.tab.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.tab.on em{color:inherit;opacity:.75}
+.dot{width:10px;height:10px;border-radius:50%;background:var(--c);flex:none;display:inline-block}
+.opts{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:14px 0 2px;font-size:14px;color:var(--mut)}
+.sw{display:inline-flex;align-items:center;gap:8px;min-height:44px;background:none;border:0;color:var(--mut);padding:0}
+.sw span{width:38px;height:22px;border-radius:99px;background:var(--line);position:relative;transition:background .2s}
+.sw span::after{content:"";position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:#fff;transition:left .2s}
+.sw[aria-pressed=true] span{background:var(--ok)}
+.sw[aria-pressed=true] span::after{left:19px}
+</style>
+<nav class="tabs"><div class="wrap" id="tabs"></div></nav>
+
+<style>
+main{padding:0 max(16px,4vw) 120px}
+.dh{display:flex;justify-content:space-between;align-items:baseline;margin:22px 0 10px;font-size:20px;font-weight:800}
+.dh span{font:500 14px Inter,sans-serif;color:var(--mut)}
+.dh.hoje{color:var(--red)}
+.card{display:flex;gap:12px;align-items:flex-start;background:var(--card);border:1px solid var(--line);border-left:5px solid var(--c);border-radius:12px;padding:12px 14px 12px 10px;margin-bottom:10px}
+.chk{flex:none;width:44px;height:44px;border-radius:50%;border:2.5px solid var(--line);background:transparent;display:grid;place-items:center;color:transparent;transition:background .15s,border-color .15s}
+.chk svg{width:22px;height:22px}
+.card.feito .chk{background:var(--ok);border-color:var(--ok);color:#fff}
+.body{flex:1}
+.ct{width:100%;background:none;border:0;padding:2px 0;text-align:left;display:block}
+.sub{display:grid;grid-template-columns:repeat(auto-fill,minmax(9.5em,1fr));gap:6px;margin-top:10px}
+.si{display:flex;align-items:center;gap:8px;min-height:44px;padding:6px 10px;border:1px solid var(--line);border-radius:10px;background:var(--bg);font-size:15px;text-align:left}
+.si .bx{flex:none;width:22px;height:22px;border-radius:6px;border:2px solid var(--mut);display:grid;place-items:center;color:transparent}
+.si .bx svg{width:14px;height:14px}
+.si.on{color:var(--mut);text-decoration:line-through}
+.si.on .bx{background:var(--ok);border-color:var(--ok);color:#fff}
+.tt{margin:0;font-weight:600;font-size:16px;line-height:1.35}
+.card.feito .tt{text-decoration:line-through;color:var(--mut);font-weight:500}
+.hr{font-weight:700;color:var(--ink)}
+.mt{margin:4px 0 0;font-size:14px;color:var(--mut);display:flex;flex-wrap:wrap;gap:2px 10px;align-items:center}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.tag{font-size:13px;font-weight:600;padding:2px 9px;border-radius:99px;white-space:nowrap}
+.tag.alta{background:light-dark(#fee2e2,#3b1111);color:var(--red)}
+.tag.fazendo{background:var(--doingbg);color:var(--doing)}
+.tag.travado{background:var(--red);color:#fff}
+.tag.late{background:var(--latebg);color:var(--late)}
+.obs{margin:8px 0 0;font-size:14px;padding:6px 10px;border-radius:8px;background:var(--bg)}
+.by{margin:6px 0 0;font-size:13px;color:var(--ok);font-weight:600}
+.vazio{text-align:center;color:var(--mut);padding:40px 0}
+.foot{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-top:30px;padding-top:18px;border-top:1px solid var(--line);font-size:14px;color:var(--mut)}
+.ghost{min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--card);font-weight:600}
+.fab{position:fixed;right:max(16px,4vw);bottom:max(18px,env(safe-area-inset-bottom));z-index:6;min-height:56px;padding:0 22px;border:0;border-radius:99px;background:var(--band);color:#fff;font:700 17px Inter,sans-serif;box-shadow:0 6px 18px rgba(0,0,0,.25)}
+</style>
+<main><div class="wrap">
+  <div class="opts"><span id="resumo-filtro"></span><button class="sw" id="sw-feitas" type="button" aria-pressed="false"><span></span>Esconder feitas</button></div>
+  <div id="lista"></div>
+  <div class="foot"><span id="nota"></span><button class="ghost" id="btn-semana" type="button">Começar nova semana</button></div>
+</div></main>
+<button class="fab" id="fab" type="button">+ Nova tarefa</button>
+
+<style>
+.ov{position:fixed;inset:0;z-index:20;background:rgba(0,0,0,.45);display:flex;align-items:flex-end;justify-content:center}
+.ov[hidden]{display:none}
+.panel{background:var(--card);width:100%;max-width:560px;border-radius:18px 18px 0 0;padding:20px max(18px,4vw) max(22px,env(safe-area-inset-bottom));max-height:92vh;overflow-y:auto;animation:up .2s ease-out}
+@keyframes up{from{transform:translateY(30px);opacity:.5}}
+.panel h2{margin:0 0 4px;font-size:22px;line-height:1.2}
+.panel label{display:block;font-size:14px;font-weight:600;margin:16px 0 6px}
+.panel input,.panel textarea,.panel select{width:100%;font-size:16px;padding:11px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg)}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:16px}
+.stb,.chip{min-height:48px;border-radius:10px;border:2px solid var(--line);background:var(--bg);font-weight:600}
+.stb.on{border-color:var(--ink)}
+.stb.s-feito.on{background:var(--okbg);border-color:var(--ok);color:var(--ok)}
+.stb.s-fazendo.on{background:var(--doingbg);border-color:var(--doing);color:var(--doing)}
+.stb.s-travado.on{background:var(--red);border-color:var(--red);color:#fff}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{min-height:44px;padding:0 14px}
+.chip.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.acts{display:flex;gap:10px;margin-top:22px}
+.pri{flex:1;min-height:52px;border:0;border-radius:12px;background:var(--band);color:#fff;font-weight:700;font-size:17px}
+.del{min-height:52px;padding:0 16px;border-radius:12px;border:1px solid var(--line);background:none;color:var(--red);font-weight:600}
+.hint{font-size:14px;color:var(--mut);margin:6px 0 0}
+.toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);z-index:30;background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:10px;font-size:15px;max-width:90vw}
+.toast[hidden]{display:none}
+.toast.erro{background:var(--red);color:#fff}
+</style>
+<div class="ov" id="sheet" hidden><div class="panel" id="panel" role="dialog" aria-modal="true"></div></div>
+<div class="toast" id="toast" hidden></div>
+
+<script>
+{
+/* ===== CONFIGURAÇÃO: preencha para ligar ao servidor do Cantinho ===== */
+const CONFIG = {
+  SUPABASE_URL: '',          // endereço da API do sistema (vazio = o mesmo endereço desta página)
+  SUPABASE_KEY: '',          // chave anon do sistema (o instalador preenche)
+  TABELA: 'projetos_tarefas',
+  PIN_GERENCIA: '1234'       // PIN para excluir tarefa e começar nova semana
+};
+
+const SETORES = [{id:'bar',nome:'Bar',cor:'#2563eb'},{id:'cozinha',nome:'Cozinha',cor:'#ea580c'},{id:'salao',nome:'Salão',cor:'#9333ea'},{id:'gerencia',nome:'Administração geral',cor:'#0d9488'}];
+const DIAS = [{id:'seg',nome:'Segunda',c:'Seg',n:1},{id:'ter',nome:'Terça',c:'Ter',n:2},{id:'qua',nome:'Quarta',c:'Qua',n:3},{id:'qui',nome:'Quinta',c:'Qui',n:4},{id:'sex',nome:'Sexta',c:'Sex',n:5},{id:'sab',nome:'Sábado',c:'Sáb',n:6},{id:'dom',nome:'Domingo',c:'Dom',n:7}];
+const STATUS = {a_fazer:'A fazer',fazendo:'Fazendo',feito:'Feito',travado:'Travado'};
+const PRIO = {alta:'Alta',media:'Média',baixa:'Baixa'};
+const CATS = ['Manutenção','Estoque','Pedidos','Produção','Limpeza','Equipe/Folgas','RH','Reservas','Financeiro','Delivery','Divulgação'];
+const SEED = [
+['bar','Manutenção','Chopeira: pressão do CO₂, limpeza das linhas e dos bicos','ter','Duarte','alta','10h'],
+['bar','Manutenção','Temperatura da câmara fria e do freezer de cerveja','seg','Chefe de bar do dia','alta'],
+['bar','Manutenção','Máquina de gelo, liquidificadores e coqueteleiras funcionando','ter','Caique','media'],
+['bar','Estoque','Contagem do estoque quente (fundos), da câmara fria e do freezer','seg','Duarte','alta'],
+['bar','Estoque','Conferir o recebimento dos pedidos (quantidade e validade)','qui','Duarte','alta'],
+['bar','Estoque','Passar cerveja para a câmara fria e abastecer o freezer para o fim de semana','qui','Auxiliares de bar','alta'],
+['bar','Pedidos','Pedido de bebidas (cerveja, destilados, refrigerante, água) com base na contagem','seg','Duarte','alta'],
+['bar','Pedidos','Pedido de barris de chopp para sexta a domingo','ter','Duarte','alta'],
+['bar','Pedidos','Gelo: conferir o estoque e decidir se precisa comprar mais','sex','Caique','alta','15h'],
+['bar','Pedidos','Frutas e insumos de drinks (limão, hortelã, açúcar)','qui','Caique','media'],
+['bar','Produção','Preparar xaropes e pré-mix dos drinks','qui','Caique','media'],
+['bar','Limpeza','Lavagem pesada do bar: prateleiras, piso e ralos','qua','Auxiliares de bar','alta'],
+['bar','Equipe/Folgas','Escala do fim de semana: Duarte e Caique juntos na sexta e no sábado à noite','qua','Duarte','alta'],
+['cozinha','Manutenção','Temperatura das câmaras (congelada e resfriada)','seg','Chef do dia','alta'],
+['cozinha','Manutenção','Fogões, chapa, fritadeiras e churrasqueira: revisar bocas e acendimento','ter','Kartinele','media'],
+['cozinha','Manutenção','Gás: conferir o nível e o reserva','ter','Kartinele','alta'],
+['cozinha','Manutenção','Exaustor e coifa limpos e funcionando','qua','Kartinele','media'],
+['cozinha','Manutenção','Checagem do óleo das fritadeiras','qui','Emerson','media'],
+['cozinha','Estoque','Contagem do armazém e das câmaras','seg','Kartinele','alta'],
+['cozinha','Estoque','Conferir validades das etiquetas Suflex e descartar vencidos','seg','Kartinele','media'],
+['cozinha','Estoque','Conferir o recebimento (peso, quantidade e validade)','qui','Kartinele','alta'],
+['cozinha','Pedidos','Pedido de carnes (churrasco e porções) para o fim de semana','seg','Kartinele','alta'],
+['cozinha','Pedidos','Secos e descartáveis, incluindo embalagens do delivery','ter','Kartinele','media'],
+['cozinha','Pedidos','Hortifrúti para chegar na quinta','qua','Kartinele','alta'],
+['cozinha','Produção','Porcionar as carnes que chegaram na terça (com etiqueta Suflex)','qua','Kartinele','alta'],
+['cozinha','Limpeza','Limpeza das câmaras (congelada e resfriada) e da cozinha','seg','Equipe da cozinha','media'],
+['salao','Manutenção','Mesas e cadeiras: consertar ou trocar as bambas e quebradas','seg','Júnior (maître)','media'],
+['salao','Manutenção','Iluminação, ventiladores e ar-condicionado','seg','Júnior (maître)','media'],
+['salao','Manutenção','Manutenção dos banheiros','ter','Juan','alta',null,['Descargas','Torneiras','Trincos','Secador de mãos']],
+['salao','Manutenção','Brinquedoteca: brinquedos, vidro e limpeza','qua','Juan','media'],
+['salao','Pedidos','Conferir e repor papel, sabonete e guardanapos','seg','Juan','alta',null,['Papel higiênico','Papel toalha','Sabonete','Guardanapos']],
+['salao','Pedidos','Comandas e bobinas da impressora','qua','Júnior (maître)','media'],
+['salao','Limpeza','Limpeza pesada do salão (vidros, chão e cadeiras)','qui','Auxiliar de limpeza','media'],
+['salao','Reservas','Confirmar as reservas e aniversários do dia e montar o mapa de mesas','seg','Maître do dia','alta'],
+['salao','Equipe/Folgas','Escala dos garçons: equipe completa de sexta a domingo à noite; cumim não folga no fim de semana','qua','Júnior (maître)','alta'],
+['gerencia','Manutenção','Manutenção predial: quadro de energia, fachada, câmeras e internet','ter','Vander','media'],
+['gerencia','Pedidos','Conferir e aprovar os pedidos do bar e da cozinha','ter','Vander','alta'],
+['gerencia','Financeiro','Pagar os boletos dos fornecedores da semana','qua','Bonieques','alta'],
+['gerencia','Financeiro','Separar troco para sexta, sábado e domingo','qui','Ruthe','alta'],
+['gerencia','Financeiro','Maquininhas: carga, bobina e conexão testadas','qui','Ruthe','alta'],
+['gerencia','Equipe/Folgas','Revisar a escala geral: poucos líderes de folga no mesmo dia e nenhuma área descoberta','qua','Vander','alta'],
+['gerencia','Equipe/Folgas','Reunião rápida com os líderes: o que ficou pendente na semana','qui','Vander','media'],
+['salao','Manutenção','Manutenção do bueiro','seg','','alta'],
+['salao','Manutenção','Manutenção do bueiro','qua','','alta'],
+['salao','Manutenção','Manutenção do bueiro','sex','','alta'],
+['salao','Manutenção','Conferência do bueiro','sab','','alta','17h'],
+['bar','Manutenção','Chopeira: pressão do CO₂, limpeza das linhas e dos bicos','qui','Duarte','alta','10h'],
+['bar','Manutenção','Chopeira: pressão do CO₂, limpeza das linhas e dos bicos','sex','Duarte','alta','10h'],
+['bar','Manutenção','Temperatura da câmara fria e do freezer de cerveja','ter','Chefe de bar do dia','alta'],
+['cozinha','Manutenção','Temperatura das câmaras (congelada e resfriada)','ter','Chef do dia','alta'],
+['bar','Manutenção','Temperatura da câmara fria e do freezer de cerveja','qua','Chefe de bar do dia','alta'],
+['cozinha','Manutenção','Temperatura das câmaras (congelada e resfriada)','qua','Chef do dia','alta'],
+['bar','Manutenção','Temperatura da câmara fria e do freezer de cerveja','qui','Chefe de bar do dia','alta'],
+['cozinha','Manutenção','Temperatura das câmaras (congelada e resfriada)','qui','Chef do dia','alta'],
+['bar','Manutenção','Temperatura da câmara fria e do freezer de cerveja','sex','Chefe de bar do dia','alta'],
+['cozinha','Manutenção','Temperatura das câmaras (congelada e resfriada)','sex','Chef do dia','alta'],
+['bar','Manutenção','Temperatura da câmara fria e do freezer de cerveja','sab','Chefe de bar do dia','alta'],
+['cozinha','Manutenção','Temperatura das câmaras (congelada e resfriada)','sab','Chef do dia','alta'],
+['bar','Manutenção','Temperatura da câmara fria e do freezer de cerveja','dom','Chefe de bar do dia','alta'],
+['cozinha','Manutenção','Temperatura das câmaras (congelada e resfriada)','dom','Chef do dia','alta'],
+['salao','Limpeza','Limpar todas as mesas do salão','seg','Garçons','alta','16h'],
+['salao','Limpeza','Limpar todas as mesas do salão','ter','Garçons','alta','16h'],
+['salao','Limpeza','Limpar todas as mesas do salão','qua','Garçons','alta','16h'],
+['salao','Limpeza','Limpar todas as mesas do salão','qui','Garçons','alta','16h'],
+['salao','Limpeza','Limpar todas as mesas do salão','sex','Garçons','alta','16h'],
+['salao','Limpeza','Limpar todas as mesas do salão','sab','Garçons','alta','16h'],
+['salao','Limpeza','Limpar todas as mesas do salão','dom','Garçons','alta','16h'],
+['bar','Pedidos','Coca-Cola 1 litro: conferir o estoque e decidir se precisa comprar','qua','Chefe de bar do dia','media'],
+['bar','Pedidos','Coca-Cola 1 litro: conferir o estoque e decidir se precisa comprar','sex','Chefe de bar do dia','media'],
+['salao','Limpeza','Lavar os banheiros feminino e masculino','seg','Auxiliar de limpeza','alta'],
+['salao','Limpeza','Lavar os banheiros feminino e masculino','ter','Auxiliar de limpeza','alta'],
+['salao','Limpeza','Lavar os banheiros feminino e masculino','qua','Auxiliar de limpeza','alta'],
+['salao','Limpeza','Lavar os banheiros feminino e masculino','qui','Auxiliar de limpeza','alta'],
+['salao','Limpeza','Lavar os banheiros feminino e masculino','sex','Auxiliar de limpeza','alta'],
+['salao','Limpeza','Lavar os banheiros feminino e masculino','sab','Auxiliar de limpeza','alta'],
+['salao','Limpeza','Lavar os banheiros feminino e masculino','dom','Auxiliar de limpeza','alta'],
+['salao','Limpeza','Limpeza do banheiro dos funcionários','seg','Auxiliar de limpeza','media'],
+['salao','Limpeza','Limpeza do banheiro dos funcionários','ter','Auxiliar de limpeza','media'],
+['salao','Limpeza','Limpeza do banheiro dos funcionários','qua','Auxiliar de limpeza','media'],
+['salao','Limpeza','Limpeza do banheiro dos funcionários','qui','Auxiliar de limpeza','media'],
+['salao','Limpeza','Limpeza do banheiro dos funcionários','sex','Auxiliar de limpeza','media'],
+['salao','Limpeza','Limpeza do banheiro dos funcionários','sab','Auxiliar de limpeza','media'],
+['salao','Limpeza','Limpeza do banheiro dos funcionários','dom','Auxiliar de limpeza','media'],
+['gerencia','Limpeza','Limpeza e organização do escritório','seg','Auxiliar de limpeza','media'],
+['gerencia','Limpeza','Limpeza e organização do escritório','ter','Auxiliar de limpeza','media'],
+['gerencia','Limpeza','Limpeza e organização do escritório','qua','Auxiliar de limpeza','media'],
+['gerencia','Limpeza','Limpeza e organização do escritório','qui','Auxiliar de limpeza','media'],
+['gerencia','Limpeza','Limpeza e organização do escritório','sex','Auxiliar de limpeza','media'],
+['gerencia','Limpeza','Limpeza e organização do escritório','sab','Auxiliar de limpeza','media'],
+['gerencia','Limpeza','Limpeza e organização do escritório','dom','Auxiliar de limpeza','media'],
+['cozinha','Produção','Molhos e mise en place do fim de semana (com etiqueta Suflex)','qui','Kartinele','alta'],
+['cozinha','Estoque','Receber e conferir as carnes (peso, quantidade e validade)','ter','Kartinele','alta'],
+['salao','Pedidos','Conferir e repor papel, sabonete e guardanapos','qua','Juan','alta',null,['Papel higiênico','Papel toalha','Sabonete','Guardanapos']],
+['salao','Pedidos','Conferir e repor papel, sabonete e guardanapos','sex','Juan','alta',null,['Papel higiênico','Papel toalha','Sabonete','Guardanapos']],
+['salao','Reservas','Confirmar as reservas e aniversários do dia e montar o mapa de mesas','ter','Maître do dia','alta'],
+['salao','Reservas','Confirmar as reservas e aniversários do dia e montar o mapa de mesas','qua','Maître do dia','alta'],
+['salao','Reservas','Confirmar as reservas e aniversários do dia e montar o mapa de mesas','qui','Maître do dia','alta'],
+['salao','Reservas','Confirmar as reservas e aniversários do dia e montar o mapa de mesas','sex','Maître do dia','alta'],
+['salao','Reservas','Confirmar as reservas e aniversários do dia e montar o mapa de mesas','sab','Maître do dia','alta'],
+['salao','Reservas','Confirmar as reservas e aniversários do dia e montar o mapa de mesas','dom','Maître do dia','alta'],
+['gerencia','RH','Enviar no grupo os relatórios de RH da semana (de sábado a sexta)','sex','Vander ou Juan','alta']
+];
+
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const setor = id => SETORES.find(s => s.id === id) || SETORES[0];
+const dia = id => DIAS.find(d => d.id === id) || DIAS[0];
+const uuid = () => (crypto.randomUUID ? crypto.randomUUID() : 'x' + Date.now().toString(36) + Math.random().toString(36).slice(2));
+let demoAgora = null;
+const agora = () => demoAgora ? new Date(demoAgora) : new Date();
+const hojeN = () => agora().getDay() || 7;
+const ordSt = {travado:0,fazendo:1,a_fazer:2,feito:3}, ordPr = {alta:0,media:1,baixa:2};
+const CHECK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+
+let tarefas = [], filtro = 'todos', esconder = false, db = null, aoVivo = false, demo = !CONFIG.SUPABASE_KEY;
+let eu = ''; try { eu = localStorage.getItem('projetos-nome') || ''; } catch (e) {}
+
+function minutos(hr) { const m = String(hr || '').match(/(\d{1,2})\s*(?:[:h]\s*(\d{2}))?/); return m ? (+m[1]) * 60 + (+(m[2] || 0)) : null; }
+function atrasada(t) {
+  const h = hojeN(), n = dia(t.prazo).n;
+  if (t.status === 'feito') return false;
+  if (n < h) return true;
+  const lim = n === h ? minutos(t.horario) : null, a = agora();
+  return lim !== null && a.getHours() * 60 + a.getMinutes() > lim;
+}
+function quando(iso) { if (!iso) return ''; const d = new Date(iso); return d.toLocaleString('pt-BR', {weekday:'short', hour:'2-digit', minute:'2-digit'}); }
+function toast(msg, tipo) { const el = $('#toast'); el.textContent = msg; el.className = 'toast' + (tipo === 'erro' ? ' erro' : ''); el.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(() => { el.hidden = true; }, 2600); }
+function setLive(st) { const el = $('#live'); el.className = 'live' + (st === 'on' ? ' on' : ''); el.textContent = st === 'on' ? 'Ao vivo' : st === 'demo' ? 'Prévia com dados de exemplo' : st === 'erro' ? 'Sem conexão' : 'Reconectando…'; }
+
+function renderTopo() {
+  const tot = tarefas.length, ok = tarefas.filter(t => t.status === 'feito').length;
+  $('#pct').textContent = (tot ? Math.round(ok / tot * 100) : 0) + '%';
+  $('#cont').textContent = ok + ' de ' + tot + ' feitas';
+  const h = hojeN();
+  $('#track').innerHTML = DIAS.map(d => {
+    const doDia = tarefas.filter(t => t.prazo === d.id), pend = doDia.filter(t => t.status !== 'feito').length;
+    const cls = pend === 0 && doDia.length ? 'ok' : (d.n < h && pend ? 'late' : '');
+    return '<div class="stop ' + cls + (d.n === h ? ' hoje' : '') + '"><i>' + (!doDia.length ? '–' : pend === 0 ? '✓' : pend) + '</i><span>' + d.c + '</span></div>';
+  }).join('');
+  $('#meters').innerHTML = SETORES.map(s => {
+    const l = tarefas.filter(t => t.setor === s.id), k = l.filter(t => t.status === 'feito').length, p = l.length ? Math.round(k / l.length * 100) : 0;
+    return '<div class="m"><b>' + s.nome + '</b><span class="bar"><u style="width:' + p + '%"></u></span><small>' + k + '/' + l.length + '</small></div>';
+  }).join('');
+  $('#btn-eu').textContent = eu ? 'Você: ' + eu : 'Quem é você?';
+}
+
+function renderTabs() {
+  const pend = id => tarefas.filter(t => (id === 'todos' || t.setor === id) && t.status !== 'feito').length;
+  $('#tabs').innerHTML = [{id:'todos',nome:'Todos'}].concat(SETORES).map(s =>
+    '<button type="button" class="tab' + (filtro === s.id ? ' on' : '') + '" data-f="' + s.id + '">' + (s.cor ? '<span class="dot" style="--c:' + s.cor + '"></span>' : '') + s.nome + ' <em>' + pend(s.id) + '</em></button>').join('');
+}
+
+function cartao(t) {
+  const s = setor(t.setor), tags = [];
+  if (t.status === 'travado') tags.push('<span class="tag travado">Travado</span>');
+  if (t.status === 'fazendo') tags.push('<span class="tag fazendo">Fazendo</span>');
+  if (atrasada(t)) tags.push('<span class="tag late">Atrasada</span>');
+  if (t.prioridade === 'alta' && t.status !== 'feito') tags.push('<span class="tag alta">Prioridade alta</span>');
+  const itens = t.itens || [], ok = new Set(t.itens_ok || []);
+  return '<article class="card ' + esc(t.status) + '" style="--c:' + s.cor + '" data-id="' + esc(t.id) + '">' +
+    '<button type="button" class="chk" data-a="chk" aria-label="' + (t.status === 'feito' ? 'Desmarcar' : 'Marcar como feita') + '">' + CHECK + '</button>' +
+    '<div class="body"><button type="button" class="ct" data-a="abrir"><p class="tt">' + esc(t.tarefa) + '</p>' +
+    '<p class="mt">' + (t.horario ? '<span class="hr">às ' + esc(t.horario) + '</span>' : '') + (filtro === 'todos' ? '<span><span class="dot" style="--c:' + s.cor + '"></span> ' + s.nome + '</span>' : '') + '<span>' + esc(t.responsavel || 'Sem responsável') + '</span><span>' + esc(t.categoria) + '</span>' + (itens.length ? '<span>' + itens.filter(x => ok.has(x)).length + ' de ' + itens.length + ' conferidos</span>' : '') + '</p>' +
+    (tags.length ? '<span class="tags">' + tags.join('') + '</span>' : '') +
+    (t.obs ? '<p class="obs">' + esc(t.obs) + '</p>' : '') +
+    (t.status === 'feito' && t.feito_por ? '<p class="by">Feito por ' + esc(t.feito_por) + ' · ' + esc(quando(t.atualizado_em)) + '</p>' : '') +
+    '</button>' + (itens.length ? '<div class="sub">' + itens.map(x => '<button type="button" class="si' + (ok.has(x) ? ' on' : '') + '" data-a="item" data-v="' + esc(x) + '"><span class="bx">' + CHECK + '</span>' + esc(x) + '</button>').join('') + '</div>' : '') +
+    '</div></article>';
+}
+
+function renderLista() {
+  let l = tarefas.filter(t => filtro === 'todos' || t.setor === filtro);
+  const tot = l.length, pend = l.filter(t => t.status !== 'feito').length;
+  $('#resumo-filtro').textContent = pend + ' pendentes de ' + tot;
+  if (esconder) l = l.filter(t => t.status !== 'feito');
+  const h = hojeN();
+  const html = DIAS.map(d => {
+    const g = l.filter(t => t.prazo === d.id).sort((a, b) => ordSt[a.status] - ordSt[b.status] || ordPr[a.prioridade] - ordPr[b.prioridade] || (a.ordem || 0) - (b.ordem || 0));
+    if (!g.length) return '';
+    const p = g.filter(t => t.status !== 'feito').length;
+    return '<h3 class="dh' + (d.n === h ? ' hoje' : '') + '">' + d.nome + (d.n === h ? ' · hoje' : '') + '<span>' + (p ? p + ' pendente' + (p > 1 ? 's' : '') : 'tudo feito') + '</span></h3>' + g.map(cartao).join('');
+  }).join('');
+  $('#lista').innerHTML = html || '<p class="vazio">' + (esconder && tot ? 'Tudo feito por aqui. Bom fim de semana!' : 'Nenhuma tarefa ainda. Toque em “+ Nova tarefa”.') + '</p>';
+}
+
+function render() { renderTopo(); renderTabs(); renderLista(); }
+
+/* ===== Gravação ===== */
+async function salvar(id, patch) {
+  const t = tarefas.find(x => x.id === id); if (!t) return;
+  Object.assign(t, patch, {atualizado_em: new Date().toISOString()}); render();
+  if (!db) return;
+  const {error} = await db.from(CONFIG.TABELA).update(patch).eq('id', id);
+  if (error) { toast('Não salvou. Tente de novo.', 'erro'); recarregar(); }
+}
+async function criar(t) {
+  Object.assign(t, {id: uuid(), status: 'a_fazer', itens_ok: [], ordem: tarefas.length + 1, atualizado_em: new Date().toISOString()});
+  tarefas.push(t); render(); toast('Tarefa criada');
+  if (!db) return;
+  const {error} = await db.from(CONFIG.TABELA).insert(t);
+  if (error) { toast('Não salvou. Tente de novo.', 'erro'); recarregar(); }
+}
+async function excluir(id) {
+  tarefas = tarefas.filter(t => t.id !== id); render(); toast('Tarefa excluída');
+  if (!db) return;
+  const {error} = await db.from(CONFIG.TABELA).delete().eq('id', id);
+  if (error) { toast('Não excluiu. Tente de novo.', 'erro'); recarregar(); }
+}
+async function novaSemana() {
+  const patch = {status: 'a_fazer', feito_por: null, obs: null, itens_ok: []};
+  tarefas.forEach(t => Object.assign(t, patch)); render(); toast('Nova semana começou');
+  if (!db) return;
+  const {error} = await db.from(CONFIG.TABELA).update(patch).not('id', 'is', null);
+  if (error) { toast('Não reiniciou. Tente de novo.', 'erro'); recarregar(); }
+}
+
+/* ===== Folhas (bottom sheets) ===== */
+function abrir(html, bind) { const p = $('#panel'); p.innerHTML = html; $('#sheet').hidden = false; bind(p); const f = p.querySelector('input,textarea'); if (f && !f.value) f.focus(); }
+function fechar() { $('#sheet').hidden = true; }
+
+function pedirNome(depois) {
+  abrir('<h2>Quem está usando?</h2><p class="hint">Seu nome aparece quando você marca uma tarefa como feita.</p><label for="f-nome">Seu nome</label><input id="f-nome" autocomplete="given-name" value="' + esc(eu) + '"><div class="acts"><button type="button" class="pri" id="f-ok">Salvar</button></div>', p => {
+    const ok = () => { const v = p.querySelector('#f-nome').value.trim(); if (!v) return; eu = v; try { localStorage.setItem('projetos-nome', v); } catch (e) {} fechar(); renderTopo(); if (depois) depois(); };
+    p.querySelector('#f-ok').onclick = ok; p.querySelector('#f-nome').onkeydown = e => { if (e.key === 'Enter') ok(); };
+  });
+}
+
+function pedirPin(titulo, acao) {
+  abrir('<h2>' + esc(titulo) + '</h2><p class="hint">Só a administração geral. Digite o PIN.</p><label for="f-pin">PIN</label><input id="f-pin" type="password" inputmode="numeric" autocomplete="off"><div class="acts"><button type="button" class="del" id="f-x">Cancelar</button><button type="button" class="pri" id="f-ok">Confirmar</button></div>', p => {
+    p.querySelector('#f-x').onclick = fechar;
+    p.querySelector('#f-ok').onclick = () => { if (p.querySelector('#f-pin').value === CONFIG.PIN_GERENCIA) { fechar(); acao(); } else toast('PIN incorreto', 'erro'); };
+  });
+}
+
+function editar(id) {
+  const t = tarefas.find(x => x.id === id); if (!t) return;
+  let sel = t.status;
+  abrir('<h2>' + esc(t.tarefa) + '</h2><p class="hint">' + setor(t.setor).nome + ' · ' + dia(t.prazo).nome + (t.horario ? ' às ' + esc(t.horario) : '') + ' · ' + esc(t.categoria) + '</p>' +
+    '<div class="grid2">' + Object.keys(STATUS).map(k => '<button type="button" class="stb s-' + k + (k === sel ? ' on' : '') + '" data-st="' + k + '">' + STATUS[k] + '</button>').join('') + '</div>' +
+    '<label for="f-resp">Responsável</label><input id="f-resp" value="' + esc(t.responsavel) + '">' +
+    '<label for="f-hr">Horário (opcional)</label><input id="f-hr" placeholder="Ex.: 17h" value="' + esc(t.horario) + '">' +
+    '<label for="f-obs">Observação</label><textarea id="f-obs" rows="2" placeholder="Ex.: falta peça, fornecedor atrasou">' + esc(t.obs) + '</textarea>' +
+    '<label for="f-itens">Itens para conferir (um por linha)</label><textarea id="f-itens" rows="3" placeholder="Ex.: Papel toalha">' + esc((t.itens || []).join('\n')) + '</textarea>' +
+    '<div class="acts"><button type="button" class="del" id="f-del">Excluir</button><button type="button" class="pri" id="f-ok">Salvar</button></div>', p => {
+    p.querySelectorAll('.stb').forEach(b => b.onclick = () => { sel = b.dataset.st; p.querySelectorAll('.stb').forEach(x => x.classList.toggle('on', x === b)); });
+    p.querySelector('#f-del').onclick = () => pedirPin('Excluir esta tarefa?', () => excluir(id));
+    p.querySelector('#f-ok').onclick = () => {
+      const patch = {status: sel, responsavel: p.querySelector('#f-resp').value.trim() || null, horario: p.querySelector('#f-hr').value.trim() || null, obs: p.querySelector('#f-obs').value.trim() || null};
+      const lista = p.querySelector('#f-itens').value.split('\n').map(x => x.trim()).filter(Boolean);
+      patch.itens = lista.length ? lista : null;
+      patch.itens_ok = sel === 'feito' ? lista.slice() : sel === 'a_fazer' ? [] : (t.itens_ok || []).filter(x => lista.includes(x));
+      const go = () => { if (sel === 'feito') patch.feito_por = t.status === 'feito' ? t.feito_por : eu; else patch.feito_por = null; fechar(); salvar(id, patch); };
+      if (sel === 'feito' && t.status !== 'feito' && !eu) pedirNome(go); else go();
+    };
+  });
+}
+
+function nova() {
+  const v = {setor: filtro === 'todos' ? 'bar' : filtro, prazo: 'seg', prioridade: 'media'};
+  const chips = (grp, opts) => '<div class="chips">' + opts.map(o => '<button type="button" class="chip' + (v[grp] === o.id ? ' on' : '') + '" data-g="' + grp + '" data-v="' + o.id + '">' + o.nome + '</button>').join('') + '</div>';
+  abrir('<h2>Nova tarefa</h2><label for="f-tt">O que precisa ser feito?</label><textarea id="f-tt" rows="2" placeholder="Ex.: Trocar a lâmpada da fachada"></textarea>' +
+    '<label>Setor</label>' + chips('setor', SETORES) +
+    '<label>Até quando</label>' + chips('prazo', DIAS.map(d => ({id: d.id, nome: d.c}))) +
+    '<label for="f-hr">Horário (opcional)</label><input id="f-hr" placeholder="Ex.: 17h">' +
+    '<label for="f-resp">Responsável</label><input id="f-resp" placeholder="Nome">' +
+    '<label for="f-cat">Categoria</label><select id="f-cat">' + CATS.map(c => '<option>' + c + '</option>').join('') + '</select>' +
+    '<label for="f-itens">Itens para conferir (opcional, um por linha)</label><textarea id="f-itens" rows="3" placeholder="Ex.: Papel toalha"></textarea>' +
+    '<label>Prioridade</label>' + chips('prioridade', Object.keys(PRIO).map(k => ({id: k, nome: PRIO[k]}))) +
+    '<div class="acts"><button type="button" class="pri" id="f-ok">Criar tarefa</button></div>', p => {
+    p.querySelectorAll('.chip').forEach(b => b.onclick = () => { v[b.dataset.g] = b.dataset.v; p.querySelectorAll('.chip[data-g="' + b.dataset.g + '"]').forEach(x => x.classList.toggle('on', x === b)); });
+    p.querySelector('#f-ok').onclick = () => {
+      const tt = p.querySelector('#f-tt').value.trim(); if (!tt) { toast('Escreva a tarefa', 'erro'); return; }
+      fechar(); criar({setor: v.setor, prazo: v.prazo, prioridade: v.prioridade, tarefa: tt, categoria: p.querySelector('#f-cat').value, horario: p.querySelector('#f-hr').value.trim() || null, responsavel: p.querySelector('#f-resp').value.trim() || null, itens: (l => l.length ? l : null)(p.querySelector('#f-itens').value.split('\n').map(x => x.trim()).filter(Boolean)), obs: null, feito_por: null});
+    };
+  });
+}
+
+function marcarItem(t, v) {
+  const ok = new Set(t.itens_ok || []); if (ok.has(v)) ok.delete(v); else ok.add(v);
+  const lista = t.itens.filter(x => ok.has(x)), patch = {itens_ok: lista};
+  if (lista.length === t.itens.length) {
+    const fim = () => { Object.assign(patch, {status: 'feito', feito_por: eu}); salvar(t.id, patch); toast('Tudo conferido! Valeu, ' + eu); };
+    return eu ? fim() : pedirNome(fim);
+  }
+  patch.status = t.status === 'travado' ? 'travado' : lista.length ? 'fazendo' : 'a_fazer';
+  patch.feito_por = null; salvar(t.id, patch);
+}
+
+/* ===== Eventos ===== */
+$('#tabs').onclick = e => { const b = e.target.closest('[data-f]'); if (b) { filtro = b.dataset.f; render(); } };
+$('#lista').onclick = e => {
+  const b = e.target.closest('[data-a]'); if (!b) return;
+  const id = b.closest('.card').dataset.id, t = tarefas.find(x => x.id === id); if (!t) return;
+  if (b.dataset.a === 'abrir') return editar(id);
+  if (b.dataset.a === 'item') return marcarItem(t, b.dataset.v);
+  if (t.status === 'feito') return salvar(id, {status: 'a_fazer', feito_por: null, itens_ok: []});
+  const marcar = () => { salvar(id, {status: 'feito', feito_por: eu, itens_ok: (t.itens || []).slice()}); toast('Feito! Valeu, ' + eu); };
+  if (!eu) pedirNome(marcar); else marcar();
+};
+$('#sw-feitas').onclick = e => { esconder = !esconder; e.currentTarget.setAttribute('aria-pressed', esconder); renderLista(); };
+$('#fab').onclick = nova;
+$('#btn-eu').onclick = () => pedirNome();
+$('#btn-semana').onclick = () => pedirPin('Começar nova semana?', novaSemana);
+$('#sheet').onclick = e => { if (e.target.id === 'sheet') fechar(); };
+document.addEventListener('keydown', e => { if (e.key === 'Escape') fechar(); });
+
+/* ===== Conexão ===== */
+function aplicar(p) {
+  if (p.eventType === 'DELETE') tarefas = tarefas.filter(t => t.id !== p.old.id);
+  else { const i = tarefas.findIndex(t => t.id === p.new.id); if (i >= 0) tarefas[i] = p.new; else tarefas.push(p.new); }
+  render();
+}
+async function recarregar() {
+  if (!db) return;
+  const {data, error} = await db.from(CONFIG.TABELA).select('*').order('ordem').order('criado_em');
+  if (error) { setLive('erro'); return; }
+  tarefas = data || []; if (!aoVivo) setLive('on'); render();
+}
+function carregarScript(src) { return new Promise((ok, falha) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = falha; document.head.appendChild(s); }); }
+
+async function iniciar() {
+  if (demo) {
+    tarefas = SEED.map((r, i) => ({id: 'd' + i, setor: r[0], categoria: r[1], tarefa: r[2], prazo: r[3], responsavel: r[4] || null, horario: r[6] || null, itens: r[7] || null, itens_ok: [], prioridade: r[5], status: 'a_fazer', obs: null, feito_por: null, ordem: i, atualizado_em: null}));
+    const seg = new Date(); seg.setDate(seg.getDate() - ((seg.getDay() + 6) % 7)); seg.setHours(10, 20, 0, 0);
+    const qua = new Date(seg); qua.setDate(qua.getDate() + 2); qua.setHours(15, 0, 0, 0); demoAgora = qua.getTime();
+    const nomes = {bar: 'Caique', cozinha: 'Kartinele', salao: 'Juan', gerencia: 'Vander'};
+    tarefas.filter(t => (/^Temperatura/.test(t.tarefa) && dia(t.prazo).n <= 3) || (/^(Limpar todas as mesas|Lavar os banheiros|Limpeza do banheiro dos funcionários|Limpeza e organização do escritório)/.test(t.tarefa) && dia(t.prazo).n <= 2)).forEach(t => { t.status = 'feito'; });
+    const pega = (txt, d) => tarefas.find(t => t.tarefa.startsWith(txt) && t.prazo === d);
+    [['Chopeira', 'ter'], ['Temperatura da câmara fria', 'seg'], ['Contagem do estoque quente', 'seg'], ['Pedido de bebidas', 'seg'], ['Temperatura das câmaras', 'seg'], ['Contagem do armazém', 'seg'], ['Conferir validades', 'seg'], ['Pedido de carnes', 'seg'], ['Mesas e cadeiras', 'seg'], ['Confirmar as reservas', 'seg'], ['Manutenção predial', 'ter'], ['Manutenção do bueiro', 'seg'], ['Receber e conferir as carnes', 'ter'], ['Confirmar as reservas', 'ter']].forEach(([txt, dd], k) => { const t = pega(txt, dd); if (!t) return; const d = new Date(seg); d.setDate(d.getDate() + dia(t.prazo).n - 1); d.setMinutes(d.getMinutes() + k * 7); const r = t.responsavel || ''; Object.assign(t, {status: 'feito', feito_por: !r || /^(Chef|Equipe|Aux)/.test(r) ? nomes[t.setor] : r.split(' ')[0], atualizado_em: d.toISOString()}); });
+    tarefas.forEach(t => { if (t.status === 'feito' && !t.feito_por) Object.assign(t, {feito_por: nomes[t.setor], atualizado_em: new Date(seg.getTime() + (dia(t.prazo).n - 1) * 864e5).toISOString()}); });
+    const ajusta = (txt, d, v) => { const t = pega(txt, d); if (t) Object.assign(t, typeof v === 'function' ? v(t) : v); };
+    ajusta('Pedido de barris', 'ter', {status: 'fazendo', obs: 'Fornecedor confirma amanhã cedo'});
+    ajusta('Gás:', 'ter', {status: 'travado', obs: 'Botijão reserva vazio, precisa autorizar a compra'});
+    ajusta('Conferir e repor', 'seg', t => ({status: 'feito', feito_por: 'Juan', itens_ok: t.itens.slice(), atualizado_em: new Date(seg.getTime() + 36e5).toISOString()}));
+    ajusta('Manutenção dos banheiros', 'ter', {status: 'fazendo', itens_ok: ['Descargas', 'Torneiras']});
+    ajusta('Conferir e repor', 'qua', {status: 'fazendo', itens_ok: ['Papel higiênico', 'Papel toalha']});
+    setLive('demo');
+    $('#nota').textContent = 'Prévia com tarefas de exemplo, simulando uma quarta às 15h. As mudanças ficam só nesta tela.';
+    render(); return;
+  }
+  $('#nota').textContent = 'Atualiza sozinho para todo mundo.';
+  try {
+    if (!window.supabase) await carregarScript('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js');
+    db = window.supabase.createClient(CONFIG.SUPABASE_URL || location.origin, CONFIG.SUPABASE_KEY, {realtime: {params: {eventsPerSecond: 10}}});
+    await recarregar();
+    db.channel('projetos-semana').on('postgres_changes', {event: '*', schema: 'public', table: CONFIG.TABELA}, aplicar)
+      .subscribe(st => { aoVivo = st === 'SUBSCRIBED'; if (aoVivo) { setLive('on'); recarregar(); } });
+    setInterval(() => { if (!aoVivo) recarregar(); }, 8000);
+    setInterval(recarregar, 60000);
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) recarregar(); });
+  } catch (e) { setLive('erro'); toast('Sem conexão com o servidor', 'erro'); }
+}
+render(); iniciar();
+}
+</script>
+</body>
+</html>
